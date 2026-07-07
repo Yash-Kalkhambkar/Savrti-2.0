@@ -6,6 +6,7 @@ A modern, community-driven platform for sharing and trading plants. Built with S
 ![Backend](https://img.shields.io/badge/backend-Spring%20Boot%203.3-green)
 ![Frontend](https://img.shields.io/badge/frontend-React%2019-blue)
 ![Auth](https://img.shields.io/badge/auth-bypassed-orange)
+![Updated](https://img.shields.io/badge/last%20updated-July%202026-lightgrey)
 
 ---
 
