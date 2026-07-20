@@ -319,4 +319,4 @@ Then open http://localhost:3000 and start trading plants! 🌱
 
 **Made with ❤️ for the plant community**
 
-<!-- Last updated: 2026-07-19 -->
+<!-- Last updated: 2026-07-20 -->
