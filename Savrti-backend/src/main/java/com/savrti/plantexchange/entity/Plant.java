@@ -1,15 +1,30 @@
 package com.savrti.plantexchange.entity;
 
-import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import java.time.LocalDateTime;
+import java.util.List;
+
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import java.time.LocalDateTime;
-import java.util.List;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table(name = "plants")
@@ -34,6 +49,8 @@ public class Plant {
     @NotNull(message = "Availability status is required")
     @Enumerated(EnumType.STRING)
     private AvailabilityStatus availabilityStatus;
+
+    private String imageUrl;
     
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_id")
@@ -62,6 +79,16 @@ public class Plant {
         this.availabilityStatus = availabilityStatus;
         this.user = user;
     }
+
+    public Plant(String title, String plantType, String description, Condition condition, AvailabilityStatus availabilityStatus, String imageUrl, User user) {
+        this.title = title;
+        this.plantType = plantType;
+        this.description = description;
+        this.condition = condition;
+        this.availabilityStatus = availabilityStatus;
+        this.imageUrl = imageUrl;
+        this.user = user;
+    }
     
     // Getters and Setters
     public Long getId() { return id; }
@@ -81,6 +108,9 @@ public class Plant {
     
     public AvailabilityStatus getAvailabilityStatus() { return availabilityStatus; }
     public void setAvailabilityStatus(AvailabilityStatus availabilityStatus) { this.availabilityStatus = availabilityStatus; }
+
+    public String getImageUrl() { return imageUrl; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
     
     public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
