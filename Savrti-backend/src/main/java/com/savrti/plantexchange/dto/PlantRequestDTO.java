@@ -2,6 +2,7 @@ package com.savrti.plantexchange.dto;
 
 import com.savrti.plantexchange.entity.AvailabilityStatus;
 import com.savrti.plantexchange.entity.Condition;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -21,6 +22,8 @@ public class PlantRequestDTO {
     @NotNull(message = "Availability status is required")
     private AvailabilityStatus availabilityStatus;
 
+    private String imageUrl;
+
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
 
@@ -37,4 +40,7 @@ public class PlantRequestDTO {
     public void setAvailabilityStatus(AvailabilityStatus availabilityStatus) {
         this.availabilityStatus = availabilityStatus;
     }
+
+    public String getImageUrl() { return imageUrl; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
 }

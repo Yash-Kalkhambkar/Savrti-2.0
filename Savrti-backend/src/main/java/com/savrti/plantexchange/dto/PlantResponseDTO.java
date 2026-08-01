@@ -1,10 +1,10 @@
 package com.savrti.plantexchange.dto;
 
+import java.time.LocalDateTime;
+
 import com.savrti.plantexchange.entity.AvailabilityStatus;
 import com.savrti.plantexchange.entity.Condition;
 import com.savrti.plantexchange.entity.Plant;
-
-import java.time.LocalDateTime;
 
 public class PlantResponseDTO {
 
@@ -17,6 +17,7 @@ public class PlantResponseDTO {
     private UserResponseDTO owner;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private String imageUrl;
 
     public PlantResponseDTO() {}
 
@@ -30,6 +31,7 @@ public class PlantResponseDTO {
         this.owner              = new UserResponseDTO(plant.getUser());
         this.createdAt          = plant.getCreatedAt();
         this.updatedAt          = plant.getUpdatedAt();
+        this.imageUrl           = plant.getImageUrl();
     }
 
     public Long getId() { return id; }
@@ -41,4 +43,6 @@ public class PlantResponseDTO {
     public UserResponseDTO getOwner() { return owner; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public String getImageUrl() { return imageUrl; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
 }
