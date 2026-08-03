@@ -1,5 +1,11 @@
 package com.savrti.plantexchange.service;
 
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.savrti.plantexchange.dto.RequestCreateDTO;
 import com.savrti.plantexchange.dto.RequestResponseDTO;
 import com.savrti.plantexchange.entity.AvailabilityStatus;
@@ -13,11 +19,6 @@ import com.savrti.plantexchange.exception.ResourceNotFoundException;
 import com.savrti.plantexchange.repository.PlantRepository;
 import com.savrti.plantexchange.repository.RequestRepository;
 import com.savrti.plantexchange.security.SecurityUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 public class RequestService {
@@ -52,8 +53,8 @@ public class RequestService {
     }
 
     @Transactional
-    public RequestResponseDTO createRequest(RequestCreateDTO dto, Long userId) {
-        User user = securityUtils.getUserById(userId);
+    public RequestResponseDTO createRequest(RequestCreateDTO dto) {
+        User user = securityUtils.getCurrentUser();
 
         Plant plant = plantRepository.findById(dto.getPlantId())
                 .orElseThrow(() -> new ResourceNotFoundException("Plant not found with id: " + dto.getPlantId()));
@@ -76,13 +77,14 @@ public class RequestService {
         }
 
         Request request = new Request(plant, user, RequestStatus.PENDING);
+        request.setMessage(dto.getMessage());
         return new RequestResponseDTO(requestRepository.save(request));
     }
 
     @Transactional
-    public RequestResponseDTO updateRequestStatus(Long id, RequestStatus newStatus, Long userId) {
+    public RequestResponseDTO updateRequestStatus(Long id, RequestStatus newStatus) {
         Request request = findRequestOrThrow(id);
-        User user = securityUtils.getUserById(userId);
+        User user = securityUtils.getCurrentUser();
         Plant plant = request.getPlant();
 
         if (!plant.getUser().getId().equals(user.getId())) {
@@ -113,9 +115,9 @@ public class RequestService {
     }
 
     @Transactional
-    public void deleteRequest(Long id, Long userId) {
+    public void deleteRequest(Long id) {
         Request request = findRequestOrThrow(id);
-        User user = securityUtils.getUserById(userId);
+        User user = securityUtils.getCurrentUser();
 
         if (!request.getRequester().getId().equals(user.getId())) {
             throw new ForbiddenException("You can only cancel your own requests");

@@ -1,5 +1,10 @@
 package com.savrti.plantexchange.service;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
 import com.savrti.plantexchange.dto.PlantRequestDTO;
 import com.savrti.plantexchange.dto.PlantResponseDTO;
 import com.savrti.plantexchange.entity.AvailabilityStatus;
@@ -9,10 +14,6 @@ import com.savrti.plantexchange.exception.ForbiddenException;
 import com.savrti.plantexchange.exception.ResourceNotFoundException;
 import com.savrti.plantexchange.repository.PlantRepository;
 import com.savrti.plantexchange.security.SecurityUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.stereotype.Service;
 
 @Service
 public class PlantService {
@@ -39,8 +40,8 @@ public class PlantService {
         return new PlantResponseDTO(findPlantOrThrow(id));
     }
 
-    public PlantResponseDTO createPlant(PlantRequestDTO dto, Long userId) {
-        User user = securityUtils.getUserById(userId);
+    public PlantResponseDTO createPlant(PlantRequestDTO dto) {
+        User user = securityUtils.getCurrentUser();
         Plant plant = new Plant(
                 dto.getTitle(),
                 dto.getPlantType(),
@@ -49,12 +50,13 @@ public class PlantService {
                 dto.getAvailabilityStatus(),
                 user
         );
+        plant.setImageUrl(dto.getImageUrl());
         return new PlantResponseDTO(plantRepository.save(plant));
     }
 
-    public PlantResponseDTO updatePlant(Long id, PlantRequestDTO dto, Long userId) {
+    public PlantResponseDTO updatePlant(Long id, PlantRequestDTO dto) {
         Plant plant = findPlantOrThrow(id);
-        User user = securityUtils.getUserById(userId);
+        User user = securityUtils.getCurrentUser();
 
         if (!plant.getUser().getId().equals(user.getId())) {
             throw new ForbiddenException("You are not the owner of this plant");
@@ -65,12 +67,13 @@ public class PlantService {
         plant.setDescription(dto.getDescription());
         plant.setCondition(dto.getCondition());
         plant.setAvailabilityStatus(dto.getAvailabilityStatus());
+        plant.setImageUrl(dto.getImageUrl());
         return new PlantResponseDTO(plantRepository.save(plant));
     }
 
-    public void deletePlant(Long id, Long userId) {
+    public void deletePlant(Long id) {
         Plant plant = findPlantOrThrow(id);
-        User user = securityUtils.getUserById(userId);
+        User user = securityUtils.getCurrentUser();
 
         if (!plant.getUser().getId().equals(user.getId())) {
             throw new ForbiddenException("You are not the owner of this plant");
