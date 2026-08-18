@@ -6,7 +6,6 @@ import MyListings from './pages/MyListings';
 import AddPlant from './pages/AddPlant';
 import Requests from './pages/Requests';
 import PlantDetail from './pages/PlantDetail';
-
 function AppRoutes() {
   return (
     <Routes>
