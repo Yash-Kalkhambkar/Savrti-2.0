@@ -29,6 +29,7 @@ export const Select: React.FC<SelectProps> = ({
   id,
 }) => {
   const selectId = id || `select-${Math.random().toString(36).substr(2, 9)}`;
+  const errorId = error ? `${selectId}-error` : undefined;
 
   return (
     <div className={`flex flex-col ${className}`}>
@@ -46,6 +47,8 @@ export const Select: React.FC<SelectProps> = ({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={errorId}
         className={`
           bg-[var(--color-graphite)]
           border border-[var(--color-lead)]
@@ -81,6 +84,7 @@ export const Select: React.FC<SelectProps> = ({
       </select>
       {error && (
         <span
+          id={errorId}
           className="mt-2 text-[12px] text-[var(--color-silver)]"
           role="alert"
           style={{ fontWeight: 400 }}

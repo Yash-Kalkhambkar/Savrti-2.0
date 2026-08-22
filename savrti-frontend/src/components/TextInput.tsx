@@ -24,6 +24,7 @@ export const TextInput: React.FC<TextInputProps> = ({
   id,
 }) => {
   const inputId = id || `input-${Math.random().toString(36).substr(2, 9)}`;
+  const errorId = error ? `${inputId}-error` : undefined;
 
   return (
     <div className={`flex flex-col ${className}`}>
@@ -43,6 +44,8 @@ export const TextInput: React.FC<TextInputProps> = ({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         disabled={disabled}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={errorId}
         className={`
           bg-transparent
           border border-[var(--color-lead)]
@@ -67,6 +70,7 @@ export const TextInput: React.FC<TextInputProps> = ({
       />
       {error && (
         <span
+          id={errorId}
           className="mt-2 text-[12px] text-[var(--color-silver)]"
           role="alert"
           style={{ fontWeight: 400 }}

@@ -300,4 +300,120 @@ describe('Select', () => {
     expect(errorMessage).toHaveClass('text-[12px]');
     expect(errorMessage).toHaveClass('text-[var(--color-silver)]');
   });
+
+  // Focus state tests
+  it('receives focus on click', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<Select value="" onChange={onChange} options={mockOptions} />);
+
+    const select = screen.getByRole('combobox');
+    await user.click(select);
+
+    expect(select).toHaveFocus();
+  });
+
+  it('receives focus via keyboard Tab', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<Select value="" onChange={onChange} options={mockOptions} />);
+
+    await user.tab();
+
+    const select = screen.getByRole('combobox');
+    expect(select).toHaveFocus();
+  });
+
+  it('has all Mercury Blue focus ring classes applied', () => {
+    const onChange = vi.fn();
+    render(<Select value="" onChange={onChange} options={mockOptions} />);
+
+    const select = screen.getByRole('combobox');
+    expect(select).toHaveClass('focus:ring-2');
+    expect(select).toHaveClass('focus:ring-[var(--color-mercury-blue)]');
+    expect(select).toHaveClass('focus:outline-none');
+    expect(select).toHaveClass('focus:border-transparent');
+  });
+
+  // Accessibility (aria attributes) tests - Requirements 2.12, 12.7
+  it('sets aria-invalid when error prop is provided', () => {
+    const onChange = vi.fn();
+    render(
+      <Select
+        value=""
+        onChange={onChange}
+        options={mockOptions}
+        error="Selection required"
+      />
+    );
+
+    const select = screen.getByRole('combobox');
+    expect(select).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('does not set aria-invalid when there is no error', () => {
+    const onChange = vi.fn();
+    render(<Select value="" onChange={onChange} options={mockOptions} />);
+
+    const select = screen.getByRole('combobox');
+    expect(select).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('sets aria-describedby pointing to the error message element', () => {
+    const onChange = vi.fn();
+    render(
+      <Select
+        value=""
+        onChange={onChange}
+        options={mockOptions}
+        id="my-select"
+        error="Please select an option"
+      />
+    );
+
+    const select = screen.getByRole('combobox');
+    const errorId = select.getAttribute('aria-describedby');
+    expect(errorId).toBeTruthy();
+
+    const errorElement = document.getElementById(errorId!);
+    expect(errorElement).toBeInTheDocument();
+    expect(errorElement).toHaveTextContent('Please select an option');
+  });
+
+  it('does not set aria-describedby when no error is present', () => {
+    const onChange = vi.fn();
+    render(<Select value="" onChange={onChange} options={mockOptions} />);
+
+    const select = screen.getByRole('combobox');
+    expect(select).not.toHaveAttribute('aria-describedby');
+  });
+
+  it('does not call onChange when disabled', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <Select value="" onChange={onChange} options={mockOptions} disabled />
+    );
+
+    const select = screen.getByRole('combobox');
+    // Disabled selects cannot be interacted with
+    expect(select).toBeDisabled();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('placeholder option is not selectable', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <Select
+        value=""
+        onChange={onChange}
+        options={mockOptions}
+        placeholder="Choose one"
+      />
+    );
+
+    const placeholderOption = screen.getByRole('option', { name: 'Choose one' });
+    expect(placeholderOption).toBeDisabled();
+  });
 });

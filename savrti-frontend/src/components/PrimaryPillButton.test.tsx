@@ -140,4 +140,86 @@ describe('PrimaryPillButton', () => {
     
     expect(button).toHaveClass('duration-150');
   });
+
+  // Accessibility tests
+  it('has role="button" by default', () => {
+    render(<PrimaryPillButton>Click Me</PrimaryPillButton>);
+    
+    expect(screen.getByRole('button', { name: /click me/i })).toBeInTheDocument();
+  });
+
+  it('has default type="button" to avoid accidental form submission', () => {
+    render(<PrimaryPillButton>Click Me</PrimaryPillButton>);
+    
+    expect(screen.getByRole('button', { name: /click me/i })).toHaveAttribute('type', 'button');
+  });
+
+  it('is keyboard accessible and can be activated with Enter', async () => {
+    const handleClick = vi.fn();
+    const user = userEvent.setup();
+    
+    render(<PrimaryPillButton onClick={handleClick}>Click Me</PrimaryPillButton>);
+    
+    const button = screen.getByRole('button', { name: /click me/i });
+    button.focus();
+    
+    expect(button).toHaveFocus();
+    await user.keyboard('{Enter}');
+    
+    expect(handleClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('is keyboard accessible and can be activated with Space', async () => {
+    const handleClick = vi.fn();
+    const user = userEvent.setup();
+    
+    render(<PrimaryPillButton onClick={handleClick}>Click Me</PrimaryPillButton>);
+    
+    const button = screen.getByRole('button', { name: /click me/i });
+    button.focus();
+    
+    expect(button).toHaveFocus();
+    await user.keyboard(' ');
+    
+    expect(handleClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('loading spinner SVG has aria-hidden to avoid polluting screen readers', () => {
+    render(<PrimaryPillButton loading>Submit</PrimaryPillButton>);
+    
+    const button = screen.getByRole('button', { name: /submit/i });
+    const spinner = button.querySelector('svg');
+    
+    expect(spinner).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('accessible name is derived from children text content', () => {
+    render(<PrimaryPillButton>Request This Plant</PrimaryPillButton>);
+    
+    // The accessible name should match the button label text
+    expect(screen.getByRole('button', { name: 'Request This Plant' })).toBeInTheDocument();
+  });
+
+  it('does not call onClick when loading', async () => {
+    const handleClick = vi.fn();
+    const user = userEvent.setup();
+    
+    render(<PrimaryPillButton onClick={handleClick} loading>Submit</PrimaryPillButton>);
+    
+    await user.click(screen.getByRole('button', { name: /submit/i }));
+    
+    expect(handleClick).not.toHaveBeenCalled();
+  });
+
+  it('renders children including non-text nodes', () => {
+    render(
+      <PrimaryPillButton>
+        <span data-testid="icon">★</span>
+        Add Plant
+      </PrimaryPillButton>
+    );
+    
+    expect(screen.getByTestId('icon')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /add plant/i })).toBeInTheDocument();
+  });
 });

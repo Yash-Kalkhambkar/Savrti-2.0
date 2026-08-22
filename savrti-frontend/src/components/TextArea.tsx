@@ -24,6 +24,7 @@ export const TextArea: React.FC<TextAreaProps> = ({
   id,
 }) => {
   const textareaId = id || `textarea-${Math.random().toString(36).substr(2, 9)}`;
+  const errorId = error ? `${textareaId}-error` : undefined;
 
   return (
     <div className={`flex flex-col ${className}`}>
@@ -43,6 +44,8 @@ export const TextArea: React.FC<TextAreaProps> = ({
         placeholder={placeholder}
         rows={rows}
         disabled={disabled}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={errorId}
         className={`
           bg-transparent
           border border-[var(--color-lead)]
@@ -68,6 +71,7 @@ export const TextArea: React.FC<TextAreaProps> = ({
       />
       {error && (
         <span
+          id={errorId}
           className="mt-2 text-[12px] text-[var(--color-silver)]"
           role="alert"
           style={{ fontWeight: 400 }}

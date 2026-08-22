@@ -246,4 +246,138 @@ describe('TextArea', () => {
     expect(textarea).toHaveClass('disabled:opacity-50');
     expect(textarea).toHaveClass('disabled:cursor-not-allowed');
   });
+
+  // Focus state tests
+  it('receives focus on click', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<TextArea value="" onChange={onChange} />);
+
+    const textarea = screen.getByRole('textbox');
+    await user.click(textarea);
+
+    expect(textarea).toHaveFocus();
+  });
+
+  it('receives focus via keyboard Tab', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<TextArea value="" onChange={onChange} />);
+
+    await user.tab();
+
+    const textarea = screen.getByRole('textbox');
+    expect(textarea).toHaveFocus();
+  });
+
+  it('loses focus when tabbing to next element', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <>
+        <TextArea value="" onChange={onChange} id="first" />
+        <TextArea value="" onChange={vi.fn()} id="second" />
+      </>
+    );
+
+    const textareas = screen.getAllByRole('textbox');
+    await user.click(textareas[0]);
+    expect(textareas[0]).toHaveFocus();
+
+    await user.tab();
+    expect(textareas[0]).not.toHaveFocus();
+    expect(textareas[1]).toHaveFocus();
+  });
+
+  it('has all Mercury Blue focus ring classes applied', () => {
+    const onChange = vi.fn();
+    render(<TextArea value="" onChange={onChange} />);
+
+    const textarea = screen.getByRole('textbox');
+    expect(textarea).toHaveClass('focus:ring-2');
+    expect(textarea).toHaveClass('focus:ring-[var(--color-mercury-blue)]');
+    expect(textarea).toHaveClass('focus:outline-none');
+    expect(textarea).toHaveClass('focus:border-transparent');
+  });
+
+  // Accessibility (aria attributes) tests - Requirements 2.12, 12.7
+  it('sets aria-invalid when error prop is provided', () => {
+    const onChange = vi.fn();
+    render(
+      <TextArea value="" onChange={onChange} error="Required field" />
+    );
+
+    const textarea = screen.getByRole('textbox');
+    expect(textarea).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('does not set aria-invalid when there is no error', () => {
+    const onChange = vi.fn();
+    render(<TextArea value="" onChange={onChange} />);
+
+    const textarea = screen.getByRole('textbox');
+    expect(textarea).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('sets aria-describedby pointing to the error message element', () => {
+    const onChange = vi.fn();
+    render(
+      <TextArea
+        value=""
+        onChange={onChange}
+        id="my-textarea"
+        error="This field is required"
+      />
+    );
+
+    const textarea = screen.getByRole('textbox');
+    const errorId = textarea.getAttribute('aria-describedby');
+    expect(errorId).toBeTruthy();
+
+    const errorElement = document.getElementById(errorId!);
+    expect(errorElement).toBeInTheDocument();
+    expect(errorElement).toHaveTextContent('This field is required');
+  });
+
+  it('does not set aria-describedby when no error is present', () => {
+    const onChange = vi.fn();
+    render(<TextArea value="" onChange={onChange} />);
+
+    const textarea = screen.getByRole('textbox');
+    expect(textarea).not.toHaveAttribute('aria-describedby');
+  });
+
+  it('label has correct styling classes', () => {
+    const onChange = vi.fn();
+    render(
+      <TextArea value="" onChange={onChange} label="Test Label" id="styled-textarea" />
+    );
+
+    const label = screen.getByText('Test Label');
+    expect(label).toHaveClass('text-[14px]');
+    expect(label).toHaveClass('font-medium');
+    expect(label).toHaveClass('text-[var(--color-starlight)]');
+  });
+
+  it('error message has correct styling classes', () => {
+    const onChange = vi.fn();
+    render(
+      <TextArea value="" onChange={onChange} error="Error text" />
+    );
+
+    const error = screen.getByRole('alert');
+    expect(error).toHaveClass('text-[12px]');
+    expect(error).toHaveClass('text-[var(--color-silver)]');
+  });
+
+  it('does not call onChange when disabled', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<TextArea value="" onChange={onChange} disabled />);
+
+    const textarea = screen.getByRole('textbox');
+    await user.type(textarea, 'hello');
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
 });
